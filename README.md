@@ -31,3 +31,26 @@ De app wordt als statische website via GitHub Pages gepubliceerd. De service wor
 ## Technisch
 
 Vanilla JavaScript, HTML5 Audio, IndexedDB, service worker en GitHub Pages. Geen backend of externe audiobibliotheek.
+
+## Optionele cloudopslag (v0.13)
+
+De app kan playlists, handmatig ingevoerde hoofdstukken en de gekozen playlist synchroniseren tussen apparaten. Hiervoor gebruikt luister. een **apart Supabase-project** en een ouderaccount (e-mailadres + wachtwoord). De Spotify-toegangstokens, Supabase-wachtwoorden, ouderpincode en audiobestanden worden niet als profielgegevens naar de cloud geüpload. De bestaande lokale gegevens blijven bruikbaar zonder cloudverbinding.
+
+### Eenmalig inrichten
+
+1. Maak een afzonderlijk Supabase-project: https://supabase.com/dashboard
+2. Open **SQL Editor**, plak en voer de inhoud uit van [supabase/schema.sql](./supabase/schema.sql). Hierdoor ontstaat de tabel `luister_profiles` met Row Level Security per aangemelde gebruiker.
+3. Ga naar **Project Settings → API** of **Connect** en kopieer de **Project URL** en de **publishable key** (of legacy anon key). **Gebruik NOOIT de secret/service_role key** in de web-app.
+4. Open in luister. **⚙ → Cloudopslag**, plak de twee waarden en kies **Verbinding instellen**.
+5. Registreer een ouderaccount en bevestig eventueel de e-mail vanuit Supabase. Log daarna in vanuit de luister.-web-app. De bestaande playlists worden bij de eerste login geüpload als het cloudprofiel nog leeg is.
+6. Log op andere apparaten in met hetzelfde ouderaccount en kies indien gewenst **Synchroniseren**.
+
+### Werking en beperkingen
+
+- Per account is er één JSON-profiel. Bij latere aanmeldingen is de cloudversie leidend, behalve als het huidige apparaat nog niet-gesynchroniseerde wijzigingen heeft.
+- Wijzigingen worden na ongeveer één seconde doorgestuurd als je ingelogd bent. Cloud-sync werkt alleen als er internet is.
+- Er is nog geen realtime samenwerking of conflictoplossing voor gelijktijdige bewerking op meerdere apparaten; laatste upload kan winnen. Gebruik **Synchroniseren** om recente wijzigingen op te halen.
+- Alle gebruikerdata staat in Supabase achter RLS. De project-URL en publishable key zijn publieke configuratiegegevens, geen geheimen.
+- De database en authenticatie moeten door de projecteigenaar worden ingericht; dit repository kan zonder Supabase-beheertoegang geen project aanmaken of SQL uitvoeren.
+- E-mailbevestigingen kunnen door Safari buiten de standalone web-app openen; log daarna in de web-app in met hetzelfde e-mailadres en wachtwoord.
+- Volledig Spotify-afspeelgedrag en luisterposities worden niet naar Supabase gesynchroniseerd, omdat de Spotify embed-API deze niet betrouwbaar als lokaal beheerde gegevens levert.
